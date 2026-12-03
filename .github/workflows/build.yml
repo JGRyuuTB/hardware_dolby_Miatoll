@@ -1,0 +1,60 @@
+name: Build Dolby APK and Magisk module
+
+on:
+  push:
+    branches: [ "16", "ci-magisk-android16" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "16" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build LunarisDolby APK
+        run: gradle --no-daemon :app:assembleRelease
+
+      - name: Package Magisk module
+        run: |
+          mkdir -p out
+          cp LunarisDolby/build/outputs/apk/release/*.apk out/LunarisDolby.apk
+          bash scripts/package-magisk.sh out/LunarisDolby.apk out
+
+      - name: Upload APK and Magisk ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dolby-Miatoll-Android16
+          path: |
+            out/LunarisDolby.apk
+            out/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/LunarisDolby.apk
+            out/*.zip
