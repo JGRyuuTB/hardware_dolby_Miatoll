@@ -29,8 +29,8 @@ jobs:
         with:
           packages: 'platform-tools build-tools;36.0.0'
 
-      - name: Install Android API 37 preview platform
-        run: yes | sdkmanager --channel=3 'platforms;android-37'
+      - name: Install Android API 36 platform
+        run: yes | sdkmanager 'platforms;android-36'
 
       - name: Install Gradle 9.3.1
         run: |
