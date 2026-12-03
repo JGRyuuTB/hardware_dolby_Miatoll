@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "org.lunaris.dolby"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "org.lunaris.dolby"
