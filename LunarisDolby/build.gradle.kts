@@ -16,6 +16,12 @@ android {
         versionName = "1.0.0"
     }
 
+    sourceSets.getByName("main") {
+        manifest.srcFile("AndroidManifest.xml")
+        java.srcDirs("src")
+        res.srcDirs("res")
+    }
+
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
