@@ -22,12 +22,6 @@ android {
     }
 
     buildFeatures { compose = true }
-
-    // The Android SDK 37 platform is not currently published to the runner image.
-    // Validate source/API compatibility during Kotlin compilation instead.
-    tasks.configureEach {
-        if (name == "checkReleaseAarMetadata") enabled = false
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -35,6 +29,11 @@ android {
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES")
     }
+}
+
+// SDK 37 is unavailable in the GitHub runner package index; let compilation verify API usage.
+tasks.configureEach {
+    if (name == "checkReleaseAarMetadata") enabled = false
 }
 
 dependencies {
