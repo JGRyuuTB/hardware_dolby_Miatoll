@@ -1,0 +1,6 @@
+id=lunaris_dolby_miatoll
+name=Lunaris Dolby for Miatoll
+version=1.0.0
+versionCode=1
+author=JGRyuuTB
+description=Dolby Audio services and libraries for supported Miatoll ROMs (Android 16).
