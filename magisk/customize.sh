@@ -27,7 +27,7 @@ ui_print "Checking existing Vendor files..."
 # remain in the systemless overlay and are added by Magisk.
 if [ -d "$MODPATH/system/vendor" ]; then
   find "$MODPATH/system/vendor" -type f | while IFS= read -r module_file; do
-    relative_path="\${module_file#"$MODPATH/system/vendor/"}"
+    relative_path="${module_file#"$MODPATH/system/vendor/"}"
     live_file="/vendor/$relative_path"
     if [ -e "$live_file" ] || [ -L "$live_file" ]; then
       rm -f "$module_file"
