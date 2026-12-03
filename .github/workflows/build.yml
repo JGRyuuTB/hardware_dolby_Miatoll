@@ -27,13 +27,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37 build-tools;36.0.0'
 
-      - name: Install Gradle 8.11.1
+      - name: Install Gradle 9.3.1
         run: |
-          curl -fsSL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/gradle-8.11.1-bin.zip
-          unzip -q /tmp/gradle-8.11.1-bin.zip -d /opt
-          echo "/opt/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+          curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
+          unzip -q /tmp/gradle-9.3.1-bin.zip -d /opt
+          echo "/opt/gradle-9.3.1/bin" >> "$GITHUB_PATH"
 
       - name: Build LunarisDolby APK
         run: gradle --version && gradle --no-daemon :app:assembleRelease
