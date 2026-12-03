@@ -239,4 +239,13 @@
     <string name="import_export_subtitle">Back up, share, or restore custom EQ presets</string>
     <string name="import_export_empty_title">No custom presets yet</string>
     <string name="import_export_empty_desc">Save an EQ curve in the Equalizer or import a preset file to manage it here.</string>
+
+    <!-- Active audio output -->
+    <string name="audio_output_active_device">Active audio output</string>
+    <string name="audio_output_speaker">Speaker</string>
+    <string name="audio_output_wired">Wired headphones</string>
+    <string name="audio_output_bluetooth">Bluetooth</string>
+    <string name="audio_output_usb">USB audio</string>
+    <string name="audio_output_unknown">Audio device</string>
+    <string name="dolby_read_only">Read-only</string>
 </resources>
