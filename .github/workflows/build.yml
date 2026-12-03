@@ -1,4 +1,4 @@
-name: Build Dolby APK and Magisk module
+name: Build LunarisDolby Vendor Magisk module
 
 on:
   push:
@@ -18,77 +18,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
+      - name: Package Vendor-only Magisk module
+        run: bash scripts/package-magisk.sh out
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools build-tools;36.0.0'
-
-      - name: Install Android API 36 platform
-        run: yes | sdkmanager 'platforms;android-36'
-
-      - name: Install Gradle 9.3.1
-        run: |
-          curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
-          unzip -q /tmp/gradle-9.3.1-bin.zip -d /opt
-          echo "/opt/gradle-9.3.1/bin" >> "$GITHUB_PATH"
-
-      - name: Build LunarisDolby APK
-        run: gradle --version && gradle --no-daemon :app:assembleRelease
-
-      - name: Sign APK with temporary test key
+      - name: Verify module contents
         run: |
           set -euo pipefail
-          APK="$(find LunarisDolby/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' -print -quit)"
-          if [ -z "$APK" ]; then
-            APK="$(find LunarisDolby/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          fi
-          if [ -z "$APK" ]; then
-            echo "::error::No se encontró el APK release para firmar."
+          ZIP="out/LunarisDolby-Miatoll-Vendor-Magisk.zip"
+          unzip -t "$ZIP"
+          if unzip -Z1 "$ZIP" | grep -E '^(system/)?(priv-app|app|etc/permissions|etc/sysconfig)/'; then
+            echo "::error::The module contains app or system permission files; expected Vendor-only contents."
             exit 1
           fi
-          KEYSTORE="$RUNNER_TEMP/lunaris-test.jks"
-          SIGNED="$RUNNER_TEMP/LunarisDolby-signed.apk"
-          keytool -genkeypair -noprompt \
-            -keystore "$KEYSTORE" \
-            -storepass android \
-            -keypass android \
-            -alias lunaris-test \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=LunarisDolby Test,O=LunarisDolby,C=CA"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
-            --ks "$KEYSTORE" \
-            --ks-key-alias lunaris-test \
-            --ks-pass pass:android \
-            --key-pass pass:android \
-            --out "$SIGNED" "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$SIGNED"
-          mkdir -p out
-          cp "$SIGNED" out/LunarisDolby.apk
-          rm -f "$KEYSTORE"
+          if ! unzip -Z1 "$ZIP" | grep -q '^system/vendor/'; then
+            echo "::error::No Vendor files found in module."
+            exit 1
+          fi
 
-      - name: Package Magisk module
-        run: bash scripts/package-magisk.sh out/LunarisDolby.apk out
-
-      - name: Upload APK and Magisk ZIP
+      - name: Upload Magisk module
         uses: actions/upload-artifact@v4
         with:
-          name: Dolby-Miatoll-Android16
-          path: |
-            out/LunarisDolby.apk
-            out/*.zip
+          name: LunarisDolby-Miatoll-Vendor-Android16
+          path: out/LunarisDolby-Miatoll-Vendor-Magisk.zip
           if-no-files-found: error
           retention-days: 30
 
-      - name: Attach release assets
+      - name: Attach release asset
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            out/LunarisDolby.apk
-            out/*.zip
+          files: out/LunarisDolby-Miatoll-Vendor-Magisk.zip
