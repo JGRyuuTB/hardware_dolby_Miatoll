@@ -2,7 +2,7 @@
 set -euo pipefail
 shopt -s nullglob
 
-OUT="\${1:?Usage: package-magisk.sh <output-dir>}"
+OUT="${1:?Usage: package-magisk.sh <output-dir>}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STAGE="$OUT/module"
 
@@ -23,11 +23,11 @@ mkdir -p \
 copy_required() {
   local source_dir="$1" destination="$2"
   local files=( "$source_dir"/* )
-  if (( \${#files[@]} == 0 )); then
+  if (( ${#files[@]} == 0 )); then
     echo "ERROR: Required module source directory is empty: $source_dir" >&2
     exit 1
   fi
-  cp -a "\${files[@]}" "$destination/"
+  cp -a "${files[@]}" "$destination/"
 }
 
 copy_required "$ROOT/proprietary/vendor/bin/hw" "$STAGE/system/vendor/bin/hw"
@@ -35,12 +35,12 @@ copy_required "$ROOT/proprietary/vendor/etc/init" "$STAGE/system/vendor/etc/init
 
 lib_files=( "$ROOT/proprietary/vendor/lib64/"*.so )
 soundfx_files=( "$ROOT/proprietary/vendor/lib64/soundfx/"*.so )
-if (( \${#lib_files[@]} == 0 || \${#soundfx_files[@]} == 0 )); then
+if (( ${#lib_files[@]} == 0 || ${#soundfx_files[@]} == 0 )); then
   echo "ERROR: Dolby shared libraries are missing" >&2
   exit 1
 fi
-cp -a "\${lib_files[@]}" "$STAGE/system/vendor/lib64/"
-cp -a "\${soundfx_files[@]}" "$STAGE/system/vendor/lib64/soundfx/"
+cp -a "${lib_files[@]}" "$STAGE/system/vendor/lib64/"
+cp -a "${soundfx_files[@]}" "$STAGE/system/vendor/lib64/soundfx/"
 
 copy_required "$ROOT/configs/vintf" "$STAGE/system/vendor/etc/vintf/manifest"
 
