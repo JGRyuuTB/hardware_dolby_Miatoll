@@ -41,7 +41,10 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
-    implementation("androidx.compose.material3:material3")
+    // LunarisDolby uses Material 3 Expressive APIs (MaterialExpressiveTheme,
+    // MotionScheme, MaterialShapes and emphasized typography), which are not
+    // available in the older Material 3 version selected by the 2024 BOM.
+    implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
