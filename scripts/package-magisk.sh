@@ -37,8 +37,14 @@ copy_required() {
 
 copy_required "$ROOT/proprietary/vendor/bin/hw" "$STAGE/system/vendor/bin/hw"
 copy_required "$ROOT/proprietary/vendor/etc/init" "$STAGE/system/vendor/etc/init"
-copy_required "$ROOT/proprietary/vendor/lib64" "$STAGE/system/vendor/lib64"
-copy_required "$ROOT/proprietary/vendor/lib64/soundfx" "$STAGE/system/vendor/lib64/soundfx"
+lib_files=( "$ROOT/proprietary/vendor/lib64/"*.so )
+soundfx_files=( "$ROOT/proprietary/vendor/lib64/soundfx/"*.so )
+if (( ${#lib_files[@]} == 0 || ${#soundfx_files[@]} == 0 )); then
+  echo "ERROR: Dolby shared libraries are missing" >&2
+  exit 1
+fi
+cp -a "${lib_files[@]}" "$STAGE/system/vendor/lib64/"
+cp -a "${soundfx_files[@]}" "$STAGE/system/vendor/lib64/soundfx/"
 copy_required "$ROOT/configs/vintf" "$STAGE/system/vendor/etc/vintf/manifest"
 
 for file in \
