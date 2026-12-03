@@ -41,11 +41,39 @@ jobs:
       - name: Build LunarisDolby APK
         run: gradle --version && gradle --no-daemon :app:assembleRelease
 
-      - name: Package Magisk module
+      - name: Sign APK with temporary test key
         run: |
+          set -euo pipefail
+          APK="$(find LunarisDolby/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            APK="$(find LunarisDolby/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          fi
+          if [ -z "$APK" ]; then
+            echo "::error::No se encontró el APK release para firmar."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/lunaris-test.jks"
+          SIGNED="$RUNNER_TEMP/LunarisDolby-signed.apk"
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE" \
+            -storepass android \
+            -keypass android \
+            -alias lunaris-test \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=LunarisDolby Test,O=LunarisDolby,C=CA"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias lunaris-test \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out "$SIGNED" "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$SIGNED"
           mkdir -p out
-          cp LunarisDolby/build/outputs/apk/release/*.apk out/LunarisDolby.apk
-          bash scripts/package-magisk.sh out/LunarisDolby.apk out
+          cp "$SIGNED" out/LunarisDolby.apk
+          rm -f "$KEYSTORE"
+
+      - name: Package Magisk module
+        run: bash scripts/package-magisk.sh out/LunarisDolby.apk out
 
       - name: Upload APK and Magisk ZIP
         uses: actions/upload-artifact@v4
